@@ -1,0 +1,11 @@
+{
+  "taskName": "my_analysis",
+  "outputRoot": "./output",
+  "dbType": "mysql",
+  "host": "127.0.0.1",
+  "port": 3306,
+  "user": "root",
+  "password": "change_me",
+  "schemas": ["db1", "db2"],
+  "serviceName": null
+}
