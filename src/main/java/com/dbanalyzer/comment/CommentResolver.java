@@ -77,7 +77,11 @@ public class CommentResolver {
         if (upper.endsWith("MJ")) return removeSuffix(upperRaw, "MJ") + " 面积";
 
         // Prefix-based inference
-        if (upper.startsWith("IS")) return columnName.substring(2) + " 标识(布尔)";
+        if (upper.startsWith("IS")) {
+            String rest = removePrefix(columnName, "IS");
+            // rest 为空白（如 "IS_"）或未发生剥离（如恰为 "IS"）时落到 fallback humanize
+            if (!rest.isBlank() && !rest.equals(columnName)) return rest + " 标识(布尔)";
+        }
         if (upper.startsWith("CREATE") || upper.startsWith("CJ")) return "创建" + inferAuditSuffix(upper);
         if (upper.startsWith("UPDATE") || upper.startsWith("XG") || upper.startsWith("MODIFY")) return "更新" + inferAuditSuffix(upper);
 
@@ -98,6 +102,19 @@ public class CommentResolver {
                 String result = name.substring(0, name.length() - suffix.length());
                 // Remove trailing underscore
                 if (result.endsWith("_")) result = result.substring(0, result.length() - 1);
+                return result;
+            }
+        }
+        return name;
+    }
+
+    private String removePrefix(String name, String... prefixes) {
+        String upper = name.toUpperCase(Locale.ROOT);
+        for (String prefix : prefixes) {
+            if (upper.startsWith(prefix) && name.length() > prefix.length()) {
+                String result = name.substring(prefix.length());
+                // Remove leading underscore
+                while (result.startsWith("_")) result = result.substring(1);
                 return result;
             }
         }
